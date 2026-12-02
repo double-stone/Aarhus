@@ -1,1136 +1,429 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aarhus – din guide til lokale tilbud og oplevelser</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="Aarhus – din guide til lokale tilbud og oplevelser: mad, drikke og oplevelser der er pengene værd." />
-<meta name="theme-color" content="#16202C" />
-<link rel="manifest" href="manifest.json" />
-<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" />
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Aarhus" />
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-<style>
-  :root {
-    --sky-top: #3E7CB1;
-    --sky-mid: #7FB0D6;
-    --sky-horizon: #E7DCC3;
-    --harbor: #2E5C68;
-    --harbor-light: #4E8494;
-    --bld-far: #9FB8C9;
-    --bld-mid: #5D7C93;
-    --bld-near: #2B4356;
-    --window: #23303C;
-    --window-lit: #F0C674;
-    --window-opacity: 0.35;
-    --foliage-deep: #2E5233;
-    --foliage-mid: #3C6A3B;
-    --foliage-light: #5C8A4B;
-    --bg: #E7ECEF;
-    --surface: #FFFFFF;
-    --surface-2: #DDE3E6;
-    --ink: #16202C;
-    --ink-soft: #48586A;
-    --ink-faint: #7C8B98;
-    --gold: #B47F22;
-    --gold-soft: #C9932E;
-    --hairline: rgba(22, 32, 44, 0.14);
-    --card-glass: rgba(16, 22, 30, 0.52);
-    --card-glass-border: rgba(255, 255, 255, 0.16);
-    --cat-food: #5C7A3D;
-    --cat-drink: #B8842E;
-    --cat-exp: #2C6E7F;
-    --ring-glow: 0;
-    --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
-    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  }
+<meta name="description" content="Mad, drikke, oplevelser og jul i Aarhus, der er pengene værd. Se hvad der sker i dag, find happy hours, frokosttilbud og gratis oplevelser på kortet.">
+<meta name="theme-color" content="#F5F1E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1319" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aarhus">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="da_DK">
+<meta property="og:title" content="Aarhus – din guide til lokale tilbud og oplevelser">
+<meta property="og:description" content="Happy hours, frokosttilbud, gratis oplevelser og jul i Aarhus — samlet ét sted og på et kort.">
+<meta property="og:image" content="https://double-stone.github.io/Aarhus/icons/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="assets/styles.css?v=9">
+<script>
+  // Sæt tema før første tegning, så siden ikke blinker.
+  (function () {
+    try {
+      var t = localStorage.getItem('aarhus-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --sky-top: #0B1B3A;
-      --sky-mid: #1E3A5F;
-      --sky-horizon: #4A3B5C;
-      --harbor: #0E2A32;
-      --harbor-light: #16414C;
-      --bld-far: #26344A;
-      --bld-mid: #182535;
-      --bld-near: #0A1119;
-      --window: #16202C;
-      --window-lit: #E8B85C;
-      --window-opacity: 1;
-      --foliage-deep: #0F2417;
-      --foliage-mid: #16301B;
-      --foliage-light: #1E3B22;
-      --bg: #10151C;
-      --surface: #161D26;
-      --surface-2: #1D2530;
-      --ink: #EDE9DD;
-      --ink-soft: #B7BFC9;
-      --ink-faint: #7C8896;
-      --gold: #E8B85C;
-      --gold-soft: #E8B85C;
-      --hairline: rgba(237, 233, 221, 0.12);
-      --card-glass: rgba(6, 9, 14, 0.62);
-      --card-glass-border: rgba(255, 255, 255, 0.1);
-      --ring-glow: 1;
-    }
-  }
+<a class="skip-link" href="#idag">Spring til indholdet</a>
 
-  :root[data-theme="dark"] {
-    --sky-top: #0B1B3A;
-    --sky-mid: #1E3A5F;
-    --sky-horizon: #4A3B5C;
-    --harbor: #0E2A32;
-    --harbor-light: #16414C;
-    --bld-far: #26344A;
-    --bld-mid: #182535;
-    --bld-near: #0A1119;
-    --window: #16202C;
-    --window-lit: #E8B85C;
-    --window-opacity: 1;
-    --foliage-deep: #0F2417;
-    --foliage-mid: #16301B;
-    --foliage-light: #1E3B22;
-    --bg: #10151C;
-    --surface: #161D26;
-    --surface-2: #1D2530;
-    --ink: #EDE9DD;
-    --ink-soft: #B7BFC9;
-    --ink-faint: #7C8896;
-    --gold: #E8B85C;
-    --gold-soft: #E8B85C;
-    --hairline: rgba(237, 233, 221, 0.12);
-    --card-glass: rgba(6, 9, 14, 0.62);
-    --card-glass-border: rgba(255, 255, 255, 0.1);
-    --ring-glow: 1;
-  }
+<!-- Ikoner -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-mad" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 3v8M4.5 3v5.5a2.5 2.5 0 0 0 5 0V3M7 11v10M17.5 21V3c-2 0-3.5 2.2-3.5 5.5V13h3.5"/></symbol>
+    <symbol id="i-drikke" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 4h10v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 6 18V4ZM16 8h1.5a2.5 2.5 0 0 1 0 5H16M6 8.5h10"/></symbol>
+    <symbol id="i-oplevelser" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8a2 2 0 0 0 0 4v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4a2 2 0 0 0 0-4V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2ZM14 4v2M14 10v1M14 15v3"/></symbol>
+    <symbol id="i-jul" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l1 2 2 .3-1.5 1.4.4 2L12 7.2 10.1 8.2l.4-2L9 4.8l2-.3 1-2ZM12 9l-4.5 5h2.5L6 19h12l-4-5h2.5L12 9ZM12 19v2.5"/></symbol>
+    <symbol id="i-idag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+    <symbol id="i-kort" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 19.5l-5.5-2v-13l5.5 2 6-2 5.5 2v13l-5.5-2-6 2ZM9 6.5v13M15 4.5v13"/></symbol>
+    <symbol id="i-liste" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></symbol>
+    <symbol id="i-heart-fill" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2.8l8.5 8.7-8.5 8.7-8.5-8.7L12 2.8ZM9 13.5V11.5h5.5M12.5 9.2l2.3 2.3-2.3 2.3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></g></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></g></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11M12 9S10.5 4 8 4.5 7.5 9 12 9Zm0 0s1.5-5 4-4.5S16.5 9 12 9Z"/></symbol>
+  </defs>
+</svg>
 
-  :root[data-theme="light"] {
-    --sky-top: #3E7CB1;
-    --sky-mid: #7FB0D6;
-    --sky-horizon: #E7DCC3;
-    --harbor: #2E5C68;
-    --harbor-light: #4E8494;
-    --bld-far: #9FB8C9;
-    --bld-mid: #5D7C93;
-    --bld-near: #2B4356;
-    --window: #23303C;
-    --window-lit: #F0C674;
-    --window-opacity: 0.35;
-    --foliage-deep: #2E5233;
-    --foliage-mid: #3C6A3B;
-    --foliage-light: #5C8A4B;
-    --bg: #E7ECEF;
-    --surface: #FFFFFF;
-    --surface-2: #DDE3E6;
-    --ink: #16202C;
-    --ink-soft: #48586A;
-    --ink-faint: #7C8B98;
-    --gold: #B47F22;
-    --gold-soft: #C9932E;
-    --hairline: rgba(22, 32, 44, 0.14);
-    --card-glass: rgba(16, 22, 30, 0.52);
-    --card-glass-border: rgba(255, 255, 255, 0.16);
-    --ring-glow: 0;
-  }
-
-  * { box-sizing: border-box; }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-body);
-    overflow-x: hidden;
-  }
-
-  body { -webkit-font-smoothing: antialiased; }
-  a { color: inherit; }
-  .page { width: 100%; }
-
-  /* ---------- NAV ---------- */
-
-  .nav {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: calc(22px + env(safe-area-inset-top)) clamp(16px, 4vw, 40px) 0;
-  }
-
-  .nav-inner {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(10, 16, 24, 0.38);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 999px;
-    padding: 8px 8px 8px 10px;
-  }
-
-  .theme-toggle {
-    width: 34px; height: 34px;
-    border-radius: 999px;
-    border: none;
-    background: rgba(255, 255, 255, 0.12);
-    color: #F7F3E8;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; flex-shrink: 0;
-  }
-  .theme-toggle:hover { background: rgba(255, 255, 255, 0.2); }
-  .theme-toggle svg { width: 16px; height: 16px; }
-
-  .nav-link {
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    color: rgba(247, 243, 232, 0.88);
-    padding: 9px 16px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-  .nav-link:hover { background: rgba(255, 255, 255, 0.12); }
-
-  .nav-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    color: #16202C;
-    background: #F7F3E8;
-    padding: 9px 16px;
-    border-radius: 999px;
-    margin-left: 4px;
-    white-space: nowrap;
-  }
-  .nav-cta:hover { background: #fff; }
-  .nav-cta svg { width: 12px; height: 12px; }
-
-  .nav-clock {
-    position: absolute;
-    top: calc(30px + env(safe-area-inset-top));
-    right: clamp(16px, 4vw, 40px);
-    z-index: 30;
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    font-size: 13px;
-    color: rgba(247, 243, 232, 0.92);
-    font-variant-numeric: tabular-nums;
-  }
-  .nav-clock .city {
-    letter-spacing: 0.1em;
-    color: rgba(247, 243, 232, 0.6);
-    font-size: 11px;
-  }
-
-  @media (max-width: 720px) {
-    .nav-link { display: none; }
-    .nav-cta { display: none; }
-    .nav-clock { display: none; }
-  }
-
-  /* ---------- HERO ---------- */
-
-  .hero {
-    position: relative;
-    width: 100%;
-    height: min(100vh, 880px);
-    min-height: 560px;
-    overflow: hidden;
-    background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 46%, var(--sky-horizon) 82%);
-  }
-
-  .hero svg { display: block; width: 100%; height: 100%; }
-
-  .rainbow-ring {
-    position: absolute;
-    top: 12%;
-    left: 68%;
-    width: 132px;
-    height: 132px;
-    border-radius: 50%;
-    border: 20px solid transparent;
-    border-image: conic-gradient(#E8453C, #F0A23A, #F2D33C, #6FAE5C, #3E86C4, #6A5BA8, #B25CA0, #E8453C) 1;
-    box-shadow: 0 0 calc(10px + 26px * var(--ring-glow)) rgba(240, 200, 120, var(--ring-glow));
-    transition: box-shadow 0.6s ease;
-  }
-
-  .cloud {
-    position: absolute;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.5);
-    filter: blur(1px);
-    opacity: 0.55;
-  }
-  .cloud.c1 { width: 180px; height: 34px; top: 10%; left: -10%; animation: driftA 70s linear infinite; }
-  .cloud.c2 { width: 120px; height: 24px; top: 20%; left: -20%; animation: driftB 95s linear infinite; }
-  .cloud.c3 { width: 90px;  height: 18px; top: 34%;  left: -15%; animation: driftA 55s linear infinite 8s; }
-
-  @keyframes driftA { from { transform: translateX(0); } to { transform: translateX(140vw); } }
-  @keyframes driftB { from { transform: translateX(0); } to { transform: translateX(150vw); } }
-
-  .plane-rig {
-    position: absolute;
-    top: 14%;
-    left: -26%;
-    z-index: 16;
-    animation: fly 36s linear infinite;
-    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.25));
-  }
-  @keyframes fly { from { transform: translateX(0); } to { transform: translateX(150vw); } }
-
-  @media (max-width: 720px) {
-    .plane-rig { top: 8%; }
-  }
-
-  .tree-corner { position: absolute; top: -6%; z-index: 5; pointer-events: none; }
-  .tree-corner.left { left: -4%; transform-origin: top left; animation: sway 9s ease-in-out infinite; }
-  .tree-corner.right { right: -4%; transform-origin: top right; animation: sway 11s ease-in-out infinite reverse; }
-  @keyframes sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(0.8deg); } }
-
-  @media (max-width: 720px) {
-    .tree-corner svg { width: 130px; height: 110px; }
-    .tree-corner.left { left: -14%; top: -3%; }
-    .tree-corner.right { right: -14%; top: -3%; }
-  }
-
-  .hero-copy {
-    position: absolute;
-    inset: 0;
-    z-index: 15;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: clamp(90px, 16vh, 150px);
-    pointer-events: none;
-  }
-
-  .eyebrow {
-    font-size: 11px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(247, 243, 232, 0.75);
-    margin: 0 0 14px;
-    text-align: center;
-  }
-
-  .hero-title {
-    font-family: var(--font-display);
-    color: #F7F3E8;
-    text-align: center;
-    margin: 0;
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.25);
-    text-wrap: balance;
-  }
-  .hero-title .line1 {
-    display: block;
-    font-size: clamp(2.4rem, 6vw, 4.4rem);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-  .hero-title .line2 {
-    display: block;
-    font-size: clamp(1.05rem, 2.4vw, 1.6rem);
-    font-style: italic;
-    font-weight: 400;
-    color: rgba(247, 243, 232, 0.86);
-    margin: 6px auto 0;
-    max-width: 26ch;
-  }
-
-  .glass-card {
-    position: absolute;
-    left: clamp(16px, 5vw, 56px);
-    bottom: clamp(16px, 6vh, 60px);
-    z-index: 18;
-    width: min(440px, calc(100vw - 32px));
-    background: var(--card-glass);
-    border: 1px solid var(--card-glass-border);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-radius: 18px;
-    padding: 28px 30px 30px;
-    pointer-events: auto;
-  }
-
-  .glass-card h2 {
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 2.4vw, 1.8rem);
-    line-height: 1.25;
-    color: #F7F3E8;
-    margin: 0 0 12px;
-    text-wrap: balance;
-  }
-
-  .glass-card p {
-    font-size: 14.5px;
-    line-height: 1.6;
-    color: rgba(247, 243, 232, 0.82);
-    margin: 0 0 18px;
-  }
-
-  .card-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #F7F3E8;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(247, 243, 232, 0.4);
-    padding-bottom: 2px;
-  }
-  .card-link:hover { border-color: #F7F3E8; }
-  .card-link svg { width: 13px; height: 13px; transition: transform 0.2s ease; }
-  .card-link:hover svg { transform: translateY(3px); }
-
-  /* ---------- SKYLINE DIVIDER ---------- */
-
-  .skyline-divider { display: block; width: 100%; height: 36px; }
-
-  /* ---------- MAIN CONTENT ---------- */
-
-  main { background: var(--bg); }
-
-  section.block {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: clamp(52px, 8vw, 92px) clamp(20px, 5vw, 40px);
-  }
-
-  .cat-head {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    margin-bottom: 8px;
-  }
-
-  .eyebrow-dark {
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    font-weight: 700;
-    margin: 0;
-  }
-  #mad .eyebrow-dark { color: var(--cat-food); }
-  #drikke .eyebrow-dark { color: var(--cat-drink); }
-  #oplevelser .eyebrow-dark { color: var(--cat-exp); }
-
-  h3.section-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.7rem, 3.4vw, 2.4rem);
-    font-weight: 500;
-    line-height: 1.15;
-    margin: 0 0 14px;
-    color: var(--ink);
-    text-wrap: balance;
-  }
-
-  .lede {
-    font-size: 16px;
-    line-height: 1.65;
-    color: var(--ink-soft);
-    max-width: 60ch;
-    margin: 0 0 34px;
-  }
-
-  .spot-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-  @media (max-width: 760px) { .spot-grid { grid-template-columns: 1fr; } }
-
-  .spot-card {
-    background: var(--surface);
-    border: 1px solid var(--hairline);
-    border-top: 3px solid var(--cat-c, var(--gold));
-    border-radius: 14px;
-    padding: 20px 22px 22px;
-  }
-  #mad .spot-card { --cat-c: var(--cat-food); }
-  #drikke .spot-card { --cat-c: var(--cat-drink); }
-  #oplevelser .spot-card { --cat-c: var(--cat-exp); }
-
-  .spot-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 6px;
-  }
-
-  .spot-name {
-    font-family: var(--font-display);
-    font-size: 18px;
-    color: var(--ink);
-    margin: 0;
-  }
-
-  .spot-price {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--cat-c, var(--gold));
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .spot-area {
-    font-size: 12px;
-    color: var(--ink-faint);
-    letter-spacing: 0.02em;
-    margin-bottom: 10px;
-    display: block;
-  }
-
-  .spot-note {
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--ink-soft);
-    margin: 0;
-  }
-
-  /* Footer */
-
-  footer {
-    border-top: 1px solid var(--hairline);
-    padding: 36px clamp(20px, 5vw, 40px) 44px;
-    max-width: 1040px;
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .footer-mark {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 15px;
-    color: var(--ink-soft);
-  }
-  .footer-meta {
-    font-size: 12.5px;
-    color: var(--ink-faint);
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-  }
-
-  /* Reveal animation */
-  .reveal {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
-  }
-  .reveal.in-view { opacity: 1; transform: translateY(0); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cloud, .plane-rig, .tree-corner { animation: none !important; }
-    .reveal { transition: none; opacity: 1; transform: none; }
-  }
-
-  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .leaflet-interactive:focus { outline: none; }
-
-  /* ---------- BOTTOM TAB BAR (mobile) ---------- */
-
-  .tabbar { display: none; }
-
-  @media (max-width: 720px) {
-    body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
-
-    .tabbar {
-      display: flex;
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      z-index: 40;
-      background: var(--surface);
-      border-top: 1px solid var(--hairline);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      box-shadow: 0 -6px 20px rgba(0,0,0,0.12);
-    }
-    .tab {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      text-decoration: none;
-      color: var(--ink-faint);
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 6px 2px 4px;
-      border-radius: 12px;
-    }
-    .tab svg { width: 20px; height: 20px; }
-    .tab.active { color: var(--gold); }
-
-    /* keep the map's own bottom clear of the fixed tab bar so taps on pins
-       near the map's lower edge can't land on the tab bar underneath */
-    #map { margin-bottom: 100px; }
-  }
-</style>
-
-<div class="page">
-
-  <nav class="nav">
-    <div class="nav-inner">
-      <button class="theme-toggle" id="themeToggle" aria-label="Skift dag / nat">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" id="themeIcon">
-          <circle cx="12" cy="12" r="4.2"></circle>
-          <path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"></path>
-        </svg>
-      </button>
-      <a class="nav-link" href="#mad">Mad</a>
-      <a class="nav-link" href="#drikke">Drikke</a>
-      <a class="nav-link" href="#oplevelser">Oplevelser</a>
-      <a class="nav-cta" href="#mad">Se guiden
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
-      </a>
-    </div>
-  </nav>
-
-  <div class="nav-clock">
-    <span class="city">Aarhus</span>
-    <span id="clock">--:--</span>
+<!-- Topbjælke (computer) -->
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="Til toppen">
+      <img src="icons/logo.svg" alt="" width="28" height="28">
+      <span>Aarhus</span>
+    </a>
+    <nav class="topnav" aria-label="Hovedmenu">
+      <a href="#idag">I dag</a>
+      <a href="#jul" data-season-link>Jul</a>
+      <a href="#guide" data-goto-cat="mad">Mad</a>
+      <a href="#guide" data-goto-cat="drikke">Drikke</a>
+      <a href="#guide" data-goto-cat="oplevelser">Oplevelser</a>
+      <a href="#guide" data-goto-view="map">Kort</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Skift til mørkt tema">
+      <svg class="ico"><use href="#i-moon"/></svg>
+    </button>
   </div>
+</header>
 
-  <section class="hero" id="hero">
-    <svg viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-
-      <!-- far buildings -->
-      <g fill="var(--bld-far)" opacity="0.85">
-        <rect x="0" y="440" width="70" height="170"/>
-        <rect x="80" y="410" width="55" height="200"/>
-        <rect x="150" y="455" width="90" height="155"/>
-        <rect x="1180" y="420" width="60" height="190"/>
-        <rect x="1250" y="445" width="80" height="165"/>
-        <rect x="1340" y="400" width="65" height="210"/>
-      </g>
-
-      <!-- mid buildings: crow-stepped gables -->
-      <g fill="var(--bld-mid)">
-        <rect x="30" y="510" width="80" height="130"/>
-
-        <!-- stepped gable 1 -->
-        <g>
-          <rect x="230" y="590" width="120" height="50"/>
-          <rect x="240" y="565" width="100" height="25"/>
-          <rect x="250" y="542" width="80" height="23"/>
-          <rect x="260" y="520" width="60" height="22"/>
-          <rect x="270" y="498" width="40" height="22"/>
-          <rect x="280" y="478" width="20" height="20"/>
-        </g>
-
-        <rect x="1020" y="490" width="70" height="150"/>
-        <rect x="1100" y="510" width="55" height="130"/>
-      </g>
-
-      <!-- near buildings (foreground) -->
-      <g fill="var(--bld-near)">
-        <rect x="-20" y="570" width="90" height="110"/>
-
-        <!-- Aarhus Domkirke: spire + cross -->
-        <g>
-          <rect x="430" y="470" width="46" height="210"/>
-          <polygon points="430,470 476,470 453,410"/>
-          <rect x="449" y="380" width="8" height="34"/>
-          <rect x="440" y="392" width="26" height="6"/>
-        </g>
-
-        <!-- stepped gable 2 -->
-        <g>
-          <rect x="520" y="580" width="110" height="100"/>
-          <rect x="532" y="556" width="86" height="24"/>
-          <rect x="544" y="533" width="62" height="23"/>
-          <rect x="556" y="511" width="38" height="22"/>
-          <rect x="566" y="491" width="18" height="20"/>
-        </g>
-
-        <rect x="660" y="545" width="70" height="135"/>
-
-        <!-- Dokk1-ish modern block -->
-        <g>
-          <rect x="760" y="560" width="140" height="120"/>
-          <g fill="var(--window-lit)" opacity="var(--window-opacity)">
-            <rect x="772" y="574" width="116" height="4"/>
-            <rect x="772" y="590" width="116" height="4"/>
-            <rect x="772" y="606" width="116" height="4"/>
-            <rect x="772" y="622" width="116" height="4"/>
-            <rect x="772" y="638" width="116" height="4"/>
-          </g>
-        </g>
-
-        <!-- stepped gable 3 -->
-        <g>
-          <rect x="930" y="585" width="105" height="95"/>
-          <rect x="941" y="562" width="83" height="23"/>
-          <rect x="953" y="540" width="59" height="22"/>
-          <rect x="965" y="519" width="35" height="21"/>
-          <rect x="975" y="500" width="15" height="19"/>
-        </g>
-
-        <rect x="1160" y="550" width="80" height="135"/>
-        <rect x="1250" y="590" width="110" height="100"/>
-        <rect x="1370" y="540" width="70" height="140"/>
-      </g>
-
-      <g id="windowLayer"></g>
-
-      <!-- harbor -->
-      <rect x="0" y="700" width="1440" height="60" fill="var(--harbor)"/>
-      <rect x="0" y="700" width="1440" height="8" fill="var(--harbor-light)" opacity="0.6"/>
-      <g fill="#F4F1E8" opacity="0.85">
-        <polygon points="180,712 200,712 190,694"/>
-        <rect x="179" y="712" width="22" height="3"/>
-        <polygon points="740,720 758,720 749,704"/>
-        <rect x="739" y="720" width="20" height="3"/>
-        <polygon points="1180,708 1202,708 1191,688"/>
-        <rect x="1179" y="708" width="24" height="3"/>
-      </g>
-    </svg>
-
-    <div class="rainbow-ring"></div>
-
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="sky" aria-hidden="true">
+    <div class="stars" id="stars"></div>
+    <div class="sun"></div>
     <div class="cloud c1"></div>
     <div class="cloud c2"></div>
     <div class="cloud c3"></div>
+    <div class="snow" id="snow"></div>
+  </div>
 
-    <div class="plane-rig">
-      <svg width="190" height="34" viewBox="0 0 190 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="4" y="14" width="136" height="14" rx="2" fill="#F7F3E8" stroke="#16202C" stroke-width="0.6"/>
-        <text x="72" y="24.5" font-family="Georgia, serif" font-weight="700" font-size="10.5" fill="#C8102E" text-anchor="middle">Kom s&#229; de hviee</text>
-        <line x1="140" y1="21" x2="154" y2="21" stroke="#F7F3E8" stroke-width="1.4" opacity="0.85"/>
-        <g transform="translate(154,10)">
-          <polygon points="0,11 30,11 36,8 30,5 0,5" fill="#EDE9DD"/>
-          <polygon points="8,5 18,5 12,-6 6,-2" fill="#EDE9DD"/>
-          <polygon points="8,11 18,11 12,20 6,17" fill="#D8D2C2"/>
-        </g>
-      </svg>
+  <div class="plane-rig" aria-hidden="true">
+    <svg width="190" height="34" viewBox="0 0 190 34" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="14" width="136" height="14" rx="2" fill="#F7F3E8" stroke="#16202C" stroke-width="0.6"/>
+      <text x="72" y="24.5" font-family="Georgia, serif" font-weight="700" font-size="10.5" fill="#C8102E" text-anchor="middle">Kom s&#229; de hviee</text>
+      <line x1="140" y1="21" x2="154" y2="21" stroke="#F7F3E8" stroke-width="1.4" opacity="0.85"/>
+      <g transform="translate(154,10)">
+        <polygon points="0,11 30,11 36,8 30,5 0,5" fill="#EDE9DD"/>
+        <polygon points="8,5 18,5 12,-6 6,-2" fill="#EDE9DD"/>
+        <polygon points="8,11 18,11 12,20 6,17" fill="#D8D2C2"/>
+      </g>
+    </svg>
+  </div>
+
+  <button class="icon-btn theme-toggle hero-theme" type="button" data-theme-toggle aria-label="Skift til mørkt tema">
+    <svg class="ico"><use href="#i-moon"/></svg>
+  </button>
+
+  <div class="hero-copy">
+    <p class="hero-eyebrow">Mad · Drikke · Oplevelser · Jul</p>
+    <h1 class="hero-title">Aarhus</h1>
+    <p class="hero-tagline">din guide til lokale tilbud og oplevelser</p>
+    <a class="hero-live" href="#idag" id="heroLive">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span id="heroLiveText">Se hvad der sker i dag</span>
+    </a>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="#idag">Det sker i dag <svg class="ico"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-glass" href="#guide">Udforsk guiden</a>
     </div>
+  </div>
 
-    <div class="tree-corner left">
-      <svg width="260" height="220" viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M20 0 L26 60 L14 120" stroke="var(--foliage-deep)" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <path d="M22 40 L70 70" stroke="var(--foliage-deep)" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <ellipse cx="30" cy="20" rx="60" ry="46" fill="var(--foliage-deep)"/>
-        <ellipse cx="90" cy="8" rx="50" ry="40" fill="var(--foliage-mid)"/>
-        <ellipse cx="8" cy="55" rx="46" ry="38" fill="var(--foliage-mid)"/>
-        <ellipse cx="60" cy="46" rx="42" ry="32" fill="var(--foliage-light)"/>
-        <ellipse cx="130" cy="30" rx="30" ry="24" fill="var(--foliage-light)" opacity="0.9"/>
-      </svg>
-    </div>
+  <svg class="skyline" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="rainbow" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#E8453C"/>
+        <stop offset=".18" stop-color="#F0A23A"/>
+        <stop offset=".34" stop-color="#F2D33C"/>
+        <stop offset=".5" stop-color="#6FAE5C"/>
+        <stop offset=".66" stop-color="#3E86C4"/>
+        <stop offset=".82" stop-color="#6A5BA8"/>
+        <stop offset="1" stop-color="#B25CA0"/>
+      </linearGradient>
+      <linearGradient id="water" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="var(--sk-water-top)"/>
+        <stop offset="1" stop-color="var(--sk-water)"/>
+      </linearGradient>
+    </defs>
 
-    <div class="tree-corner right">
-      <svg width="260" height="220" viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M240 0 L234 60 L246 120" stroke="var(--foliage-deep)" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <path d="M238 40 L190 70" stroke="var(--foliage-deep)" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <ellipse cx="230" cy="20" rx="60" ry="46" fill="var(--foliage-deep)"/>
-        <ellipse cx="170" cy="8" rx="50" ry="40" fill="var(--foliage-mid)"/>
-        <ellipse cx="252" cy="55" rx="46" ry="38" fill="var(--foliage-mid)"/>
-        <ellipse cx="200" cy="46" rx="42" ry="32" fill="var(--foliage-light)"/>
-        <ellipse cx="130" cy="30" rx="30" ry="24" fill="var(--foliage-light)" opacity="0.9"/>
-      </svg>
-    </div>
+    <!-- fjerne bygninger, Isbjerget, Lighthouse og kraner -->
+    <g fill="var(--sk-far)">
+      <rect x="0" y="172" width="60" height="90"/>
+      <rect x="70" y="150" width="40" height="112"/>
+      <rect x="120" y="185" width="70" height="77"/>
+      <rect x="380" y="176" width="60" height="86"/>
+      <rect x="1240" y="160" width="50" height="102"/>
+      <rect x="1300" y="178" width="60" height="84"/>
+      <rect x="1370" y="150" width="70" height="112"/>
+      <polygon points="972,262 975,52 984,40 993,52 996,262"/>
+      <rect x="982" y="28" width="4" height="14"/>
+      <g stroke="var(--sk-far)" stroke-width="4" stroke-linecap="square">
+        <path d="M1296 262V118M1268 124h96M1296 118l-26 6M1296 118l64 6" fill="none"/>
+        <path d="M1392 262V132M1370 138h66M1392 132l-20 6M1392 132l42 6" fill="none" stroke-width="3"/>
+      </g>
+    </g>
+    <polygon fill="var(--sk-ice)" points="1030,262 1030,206 1056,176 1080,208 1108,156 1136,196 1162,166 1192,206 1226,188 1226,262"/>
+    <polygon fill="var(--sk-ice-shade)" points="1108,156 1122,262 1080,262 1080,208"/>
+    <polygon fill="var(--sk-ice-shade)" points="1162,166 1176,262 1140,262 1136,196"/>
 
-    <div class="hero-copy">
-      <p class="eyebrow">Mad &middot; Drikke &middot; Oplevelser</p>
-      <h1 class="hero-title">
-        <span class="line1">Aarhus</span>
-        <span class="line2">din guide til lokale tilbud og oplevelser</span>
-      </h1>
-    </div>
+    <!-- mellemgrund: trappegavle og karreer -->
+    <g fill="var(--sk-mid)">
+      <rect x="40" y="200" width="110" height="62"/>
+      <rect x="50" y="186" width="90" height="14"/>
+      <rect x="62" y="173" width="66" height="13"/>
+      <rect x="74" y="161" width="42" height="12"/>
+      <rect x="86" y="150" width="18" height="11"/>
+      <rect x="160" y="180" width="70" height="82"/>
+      <polygon points="240,190 285,156 330,190 330,262 240,262"/>
+      <rect x="455" y="186" width="60" height="76"/>
+      <rect x="1150" y="205" width="80" height="57"/>
+      <rect x="1240" y="206" width="90" height="56"/>
+      <rect x="1250" y="193" width="70" height="13"/>
+      <rect x="1262" y="181" width="46" height="12"/>
+      <rect x="1274" y="170" width="22" height="11"/>
+      <rect x="1340" y="190" width="100" height="72"/>
+    </g>
 
-    <div class="glass-card">
-      <h2>Mad, drikke og oplevelser der er pengene v&aelig;rd</h2>
-      <p>En lokal guide til Aarhus' bedste billige perler &mdash; ingen Michelin-stjerner, bare gode steder.</p>
-      <a class="card-link" href="#mad">Se stederne
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
-      </a>
+    <!-- forgrund: Domkirken, ARoS, Dokk1 og byhuse -->
+    <g fill="var(--sk-near)">
+      <rect x="0" y="215" width="60" height="47"/>
+      <polygon points="60,215 95,190 130,215 130,262 60,262"/>
+      <rect x="130" y="205" width="70" height="57"/>
+      <rect x="200" y="220" width="70" height="42"/>
+      <rect x="206" y="208" width="58" height="12"/>
+      <rect x="212" y="197" width="46" height="11"/>
+      <rect x="218" y="187" width="34" height="10"/>
+      <rect x="225" y="178" width="20" height="9"/>
+      <rect x="270" y="200" width="60" height="62"/>
+      <polygon points="330,212 365,188 400,212 400,262 330,262"/>
+      <rect x="400" y="210" width="52" height="52"/>
+      <rect x="452" y="226" width="68" height="36"/>
+
+      <!-- Aarhus Domkirke -->
+      <polygon points="520,180 578,154 636,180 636,262 520,262"/>
+      <rect x="584" y="96" width="34" height="166"/>
+      <polygon points="584,96 618,96 601,24"/>
+      <rect x="599.5" y="10" width="3" height="16"/>
+      <rect x="595" y="15" width="12" height="2.5"/>
+      <polygon points="584,96 590,96 587,84"/>
+      <polygon points="612,96 618,96 615,84"/>
+
+      <rect x="636" y="224" width="40" height="38"/>
+
+      <!-- ARoS -->
+      <rect x="680" y="150" width="150" height="112"/>
+      <rect x="690" y="140" width="4" height="10"/>
+      <rect x="752" y="140" width="4" height="10"/>
+      <rect x="816" y="140" width="4" height="10"/>
+
+      <rect x="830" y="232" width="22" height="30"/>
+
+      <!-- Dokk1 -->
+      <polygon points="852,262 852,226 838,216 1006,216 992,226 992,262"/>
+      <polygon points="868,216 922,200 976,216"/>
+
+      <rect x="1006" y="226" width="54" height="36"/>
+      <polygon points="1060,222 1092,198 1124,222 1124,262 1060,262"/>
+      <rect x="1124" y="210" width="76" height="52"/>
+      <rect x="1200" y="222" width="70" height="40"/>
+      <rect x="1206" y="210" width="58" height="12"/>
+      <rect x="1212" y="199" width="46" height="11"/>
+      <rect x="1219" y="189" width="32" height="10"/>
+      <rect x="1270" y="218" width="70" height="44"/>
+      <polygon points="1340,214 1390,186 1440,214 1440,262 1340,262"/>
+    </g>
+
+    <!-- Dokk1's glasbånd + ARoS-ringen -->
+    <rect x="858" y="232" width="128" height="5" fill="var(--sk-glass)" opacity=".7"/>
+    <rect x="858" y="244" width="128" height="3" fill="var(--sk-glass)" opacity=".45"/>
+    <g class="aros-ring">
+      <ellipse cx="755" cy="134" rx="80" ry="12" fill="none" stroke="url(#rainbow)" stroke-width="8"/>
+    </g>
+
+    <g id="windowLayer"></g>
+
+    <!-- havnen -->
+    <rect x="0" y="262" width="1440" height="58" fill="url(#water)"/>
+    <rect x="0" y="262" width="1440" height="2" fill="var(--sk-shimmer)" opacity=".55"/>
+    <rect x="690" y="270" width="130" height="3" fill="url(#rainbow)" opacity=".35"/>
+    <rect x="708" y="279" width="96" height="2" fill="url(#rainbow)" opacity=".22"/>
+    <g fill="var(--sk-shimmer)" opacity=".4">
+      <rect x="120" y="276" width="60" height="2"/>
+      <rect x="320" y="288" width="44" height="2"/>
+      <rect x="540" y="282" width="70" height="2"/>
+      <rect x="940" y="276" width="56" height="2"/>
+      <rect x="1120" y="290" width="80" height="2"/>
+      <rect x="1300" y="280" width="50" height="2"/>
+    </g>
+    <g fill="var(--sk-sail)">
+      <polygon points="262,282 282,282 272,262"/><rect x="260" y="282" width="24" height="3"/>
+      <polygon points="1060,288 1078,288 1069,270"/><rect x="1058" y="288" width="22" height="3"/>
+    </g>
+  </svg>
+</section>
+
+<main id="main">
+
+  <!-- I DAG -->
+  <section class="section" id="idag" aria-labelledby="idag-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow" id="todayDate">I dag</p>
+        <h2 class="section-title" id="idag-title">Det sker i dag</h2>
+        <p class="lede" id="todaySummary">Tilbud og arrangementer i Aarhus lige nu og senere i dag.</p>
+      </header>
+
+      <div class="today-grid">
+        <div class="today-col">
+          <h3 class="today-h"><span class="live-dot" aria-hidden="true"></span>Lige nu</h3>
+          <ol class="agenda" id="agendaNow"></ol>
+        </div>
+        <div class="today-col">
+          <h3 class="today-h"><svg class="ico"><use href="#i-idag"/></svg>Senere i dag</h3>
+          <ol class="agenda" id="agendaLater"></ol>
+        </div>
+        <div class="today-col">
+          <h3 class="today-h"><svg class="ico"><use href="#i-sun"/></svg>Hele dagen</h3>
+          <ol class="agenda" id="agendaAllday"></ol>
+        </div>
+      </div>
+
+      <div class="center">
+        <button class="btn btn-quiet" type="button" id="seeAllToday">Se alle dagens tilbud i guiden <svg class="ico"><use href="#i-arrow"/></svg></button>
+      </div>
     </div>
   </section>
 
-  <svg class="skyline-divider" viewBox="0 0 1440 36" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect width="1440" height="36" fill="var(--bg)"/>
-    <g fill="var(--ink-faint)" opacity="0.35">
-      <rect x="40" y="18" width="14" height="18"/>
-      <rect x="60" y="10" width="10" height="26"/>
-      <rect x="140" y="22" width="16" height="14"/>
-      <rect x="300" y="6" width="8" height="30"/>
-      <rect x="500" y="16" width="14" height="20"/>
-      <rect x="700" y="12" width="10" height="24"/>
-      <rect x="900" y="20" width="16" height="16"/>
-      <rect x="1100" y="8" width="8" height="28"/>
-      <rect x="1300" y="18" width="14" height="18"/>
-      <rect x="1360" y="12" width="10" height="24"/>
-    </g>
-  </svg>
-
-  <main>
-    <section class="block reveal" id="mad">
-      <div class="cat-head"><p class="eyebrow-dark">Mad</p></div>
-      <h3 class="section-title">Mad der er pengene v&aelig;rd</h3>
-      <p class="lede">Ingen tasting-menuer &mdash; bare steder hvor man g&aring;r mæt og glad ud, uden at kigge sig tilbage p&aring; kvitteringen.</p>
-      <div class="spot-grid" id="madGrid"></div>
-    </section>
-
-    <section class="block reveal" id="drikke">
-      <div class="cat-head"><p class="eyebrow-dark">Drikke</p></div>
-      <h3 class="section-title">Drikke der er pengene v&aelig;rd</h3>
-      <p class="lede">Fadøl, naturvin og kaffe der smager af noget &mdash; til priser der ikke &oslash;delægger weekenden.</p>
-      <div class="spot-grid" id="drikkeGrid"></div>
-    </section>
-
-    <section class="block reveal" id="oplevelser">
-      <div class="cat-head"><p class="eyebrow-dark">Oplevelser</p></div>
-      <h3 class="section-title">Oplevelser der er pengene v&aelig;rd</h3>
-      <p class="lede">De bedste timer i Aarhus koster ofte ingenting &mdash; man skal bare vide, hvor man skal hen.</p>
-      <div class="spot-grid" id="oplevelserGrid"></div>
-    </section>
-
-    <section class="block reveal" id="kort">
-      <div class="cat-head"><p class="eyebrow-dark" style="color:var(--gold);">Kort</p></div>
-      <h3 class="section-title">Find stederne på kortet</h3>
-      <p class="lede">Tryk på en prik for at se, hvad der er af mad, drikke og oplevelser på den adresse. Farven på prikken viser kategorien.</p>
-      <div id="map" style="height:min(70vh,520px); border-radius:14px; overflow:hidden; border:1px solid var(--hairline);"></div>
-      <p style="font-size:12px; color:var(--ink-faint); margin-top:10px;">Kortdata &copy; <a href="https://www.openstreetmap.org/copyright" style="color:inherit;">OpenStreetMap</a>-bidragydere</p>
-    </section>
-  </main>
-
-  <footer>
-    <span class="footer-mark">Aarhus, uden at spr&aelig;nge banken</span>
-    <div class="footer-meta">
-      <span>Lokal guide &middot; opdateres l&oslash;bende</span>
-      <a href="#mad">Mad</a>
-      <a href="#drikke">Drikke</a>
-      <a href="#oplevelser">Oplevelser</a>
-      <a href="#kort">Kort</a>
+  <!-- JUL -->
+  <section class="section section-jul" id="jul" aria-labelledby="jul-title" hidden>
+    <div class="wrap">
+      <header class="section-head row">
+        <div>
+          <p class="eyebrow eyebrow-jul">Sæson · december 2026</p>
+          <h2 class="section-title" id="jul-title">Jul i Aarhus</h2>
+          <p class="lede">Julemarkeder, gløgg, lys og gratis koncerter — det der sker først, står først.</p>
+        </div>
+        <div class="rail-nav" aria-hidden="false">
+          <button class="icon-btn" type="button" data-rail="prev" aria-label="Forrige"><svg class="ico"><use href="#i-chev-l"/></svg></button>
+          <button class="icon-btn" type="button" data-rail="next" aria-label="Næste"><svg class="ico"><use href="#i-chev-r"/></svg></button>
+        </div>
+      </header>
     </div>
-  </footer>
+    <div class="rail" id="julRail" tabindex="0" aria-label="Julearrangementer"></div>
+  </section>
 
-  <nav class="tabbar" aria-label="Sektioner">
-    <a href="#mad" class="tab" data-tab="mad">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v7M5 3v7a2 2 0 0 0 4 0V3M9 3v18M17 3c-1.5 0-3 1.5-3 4v4h3M17 3v18"></path></svg>
-      <span>Mad</span>
-    </a>
-    <a href="#drikke" class="tab" data-tab="drikke">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.5 15a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2L6 3Z"></path><path d="M6.6 9h10.8"></path></svg>
-      <span>Drikke</span>
-    </a>
-    <a href="#oplevelser" class="tab" data-tab="oplevelser">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7-5.4-4.7 7.1-.6L12 2Z"></path></svg>
-      <span>Oplevelser</span>
-    </a>
-    <a href="#kort" class="tab" data-tab="kort">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2Z"></path><path d="M9 6v14M15 4v14"></path></svg>
-      <span>Kort</span>
-    </a>
-  </nav>
+  <!-- GUIDE + KORT -->
+  <section class="section explore" id="guide" aria-labelledby="guide-title" data-view="list">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Guiden</p>
+        <h2 class="section-title" id="guide-title">Alt der er pengene værd</h2>
+        <p class="lede">Ingen Michelin-stjerner — bare gode steder, hvor man går mæt og glad hjem uden at kigge sig tilbage på kvitteringen.</p>
+      </header>
 
-</div>
+      <div class="search-row">
+        <label class="search" for="search">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <span class="sr-only">Søg</span>
+          <input id="search" type="search" placeholder="Søg: brunch, quiz, fadøl …" autocomplete="off" enterkeyhint="search">
+          <button class="search-clear" type="button" id="searchClear" aria-label="Ryd søgning" hidden><svg class="ico"><use href="#i-x"/></svg></button>
+        </label>
+        <button class="btn btn-outline near-btn" type="button" id="nearBtn" aria-pressed="false">
+          <svg class="ico"><use href="#i-locate"/></svg><span>Nær mig</span>
+        </button>
+      </div>
+    </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script>
-  (function () {
-    var root = document.documentElement;
-    var toggle = document.getElementById('themeToggle');
-    var icon = document.getElementById('themeIcon');
+    <div class="chipbar" id="chipbar">
+      <div class="wrap chipbar-inner">
+        <div class="chips" role="group" aria-label="Filtre">
+          <button class="chip chip-cat" type="button" data-cat="alle" aria-pressed="true">Alle</button>
+          <button class="chip chip-cat" type="button" data-cat="mad" aria-pressed="false"><svg class="ico"><use href="#i-mad"/></svg>Mad</button>
+          <button class="chip chip-cat" type="button" data-cat="drikke" aria-pressed="false"><svg class="ico"><use href="#i-drikke"/></svg>Drikke</button>
+          <button class="chip chip-cat" type="button" data-cat="oplevelser" aria-pressed="false"><svg class="ico"><use href="#i-oplevelser"/></svg>Oplevelser</button>
+          <button class="chip chip-cat" type="button" data-cat="jul" aria-pressed="false" data-season-chip><svg class="ico"><use href="#i-jul"/></svg>Jul</button>
+          <span class="chip-sep" aria-hidden="true"></span>
+          <button class="chip chip-toggle" type="button" data-toggle="today" aria-pressed="false"><svg class="ico"><use href="#i-idag"/></svg>I dag</button>
+          <button class="chip chip-toggle" type="button" data-toggle="free" aria-pressed="false">Gratis</button>
+          <button class="chip chip-toggle" type="button" data-toggle="saved" aria-pressed="false"><svg class="ico"><use href="#i-heart"/></svg>Gemte<span class="chip-count" id="savedCount"></span></button>
+        </div>
+        <div class="subchips" id="subchips" role="group" aria-label="Underkategorier" hidden></div>
+      </div>
+    </div>
 
-    function currentIsDark() {
-      var attr = root.getAttribute('data-theme');
-      if (attr === 'dark') return true;
-      if (attr === 'light') return false;
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
+    <div class="wrap explore-body">
+      <div class="explore-list">
+        <div class="result-bar">
+          <p class="result-count" id="resultCount" aria-live="polite"></p>
+          <button class="link-btn" type="button" id="resetFilters" hidden>Nulstil filtre</button>
+        </div>
+        <div class="cards" id="cards"></div>
+        <div class="empty" id="empty" hidden>
+          <p class="empty-title">Ingen steder matcher</p>
+          <p class="empty-text">Prøv et andet søgeord, eller fjern et filter.</p>
+          <button class="btn btn-quiet" type="button" id="emptyReset">Vis alle steder</button>
+        </div>
+      </div>
 
-    function paintIcon(isDark) {
-      icon.innerHTML = isDark
-        ? '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"></path>'
-        : '<circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"></path>';
-    }
+      <aside class="explore-map" id="kort" aria-label="Kort over stederne">
+        <div class="map-frame">
+          <div id="map" role="region" aria-label="Interaktivt kort"></div>
+          <div class="map-legend" aria-hidden="true">
+            <span><i style="--c:var(--c-mad)"></i>Mad</span>
+            <span><i style="--c:var(--c-drikke)"></i>Drikke</span>
+            <span><i style="--c:var(--c-oplevelser)"></i>Oplevelser</span>
+            <span data-season-chip><i style="--c:var(--c-jul)"></i>Jul</span>
+            <span><i style="--c:var(--c-multi)"></i>Flere</span>
+          </div>
+        </div>
+      </aside>
 
-    paintIcon(currentIsDark());
+      <button class="view-toggle" type="button" id="viewToggle" aria-controls="kort">
+        <svg class="ico"><use href="#i-kort"/></svg><span>Vis kort</span>
+      </button>
+    </div>
+  </section>
+</main>
 
-    toggle.addEventListener('click', function () {
-      var next = currentIsDark() ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      paintIcon(next === 'dark');
-    });
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <img src="icons/logo.svg" alt="" width="40" height="40">
+      <div>
+        <p class="footer-mark">Aarhus, uden at sprænge banken</p>
+        <p class="footer-meta" id="updatedText">Opdateret løbende</p>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h3>Godt at vide</h3>
+        <p>Tilbud og tider skifter. Tjek altid stedets egen side, før du tager afsted. Tiderne er dansk tid.</p>
+      </div>
+      <div>
+        <h3>Kilder</h3>
+        <p>Stedernes egne sider og opslag, Smag Aarhus, Mig og Aarhus, Børn i Byen og Aarhus Julemarked.</p>
+      </div>
+      <div>
+        <h3>Brug den som app</h3>
+        <p>iPhone: tryk på <b>Del</b> i Safari og vælg <b>Føj til hjemmeskærm</b>. Android: menuen ⋮ → <b>Installer app</b>.</p>
+      </div>
+    </div>
+    <p class="footer-fine">Kortdata © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bidragydere</p>
+  </div>
+</footer>
 
-    // window lights on the near buildings
-    var layer = document.getElementById('windowLayer');
-    var buildings = [
-      [-20,570,90,110],[660,545,70,135],[1160,550,80,135],[1250,590,110,100],[1370,540,70,140]
-    ];
-    var frag = document.createDocumentFragment();
-    var seed = 11;
-    function rand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+<!-- Fanebjælke (mobil) -->
+<nav class="tabbar" aria-label="Sektioner">
+  <a href="#idag" class="tab" data-tab="idag"><svg class="ico"><use href="#i-idag"/></svg><span>I dag</span></a>
+  <a href="#guide" class="tab" data-tab="mad" data-goto-cat="mad"><svg class="ico"><use href="#i-mad"/></svg><span>Mad</span></a>
+  <a href="#guide" class="tab" data-tab="drikke" data-goto-cat="drikke"><svg class="ico"><use href="#i-drikke"/></svg><span>Drikke</span></a>
+  <a href="#guide" class="tab" data-tab="oplevelser" data-goto-cat="oplevelser"><svg class="ico"><use href="#i-oplevelser"/></svg><span>Oplevelser</span></a>
+  <a href="#guide" class="tab" data-tab="kort" data-goto-view="map"><svg class="ico"><use href="#i-kort"/></svg><span>Kort</span></a>
+</nav>
 
-    buildings.forEach(function (b) {
-      var x = b[0], y = b[1], w = b[2], h = b[3];
-      var cols = Math.max(2, Math.floor(w / 14));
-      var rows = Math.max(3, Math.floor(h / 18));
-      for (var c = 0; c < cols; c++) {
-        for (var r = 0; r < rows; r++) {
-          if (rand() > 0.55) continue;
-          var wx = x + 6 + c * (w - 12) / cols;
-          var wy = y + 10 + r * (h - 20) / rows;
-          var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          rect.setAttribute('x', wx.toFixed(1));
-          rect.setAttribute('y', wy.toFixed(1));
-          rect.setAttribute('width', 4);
-          rect.setAttribute('height', 6);
-          var lit = rand() > 0.45;
-          rect.setAttribute('fill', lit ? 'var(--window-lit)' : 'var(--window)');
-          rect.setAttribute('opacity', lit ? 'var(--window-opacity)' : '0.25');
-          frag.appendChild(rect);
-        }
-      }
-    });
-    layer.appendChild(frag);
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    // clock (Aarhus time)
-    var clockEl = document.getElementById('clock');
-    function tick() {
-      var fmt = new Intl.DateTimeFormat('da-DK', {
-        hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Copenhagen'
-      });
-      clockEl.textContent = fmt.format(new Date());
-    }
-    tick();
-    setInterval(tick, 30000);
-
-    // reveal on scroll
-    var items = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-            io.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.15 });
-      items.forEach(function (el) { io.observe(el); });
-    } else {
-      items.forEach(function (el) { el.classList.add('in-view'); });
-    }
-
-    // ---- SPOTS DATA ----
-    // Placeholder picks — swap these in for your own once you've found them.
-    // price: "kr" | "kr kr" | "kr kr kr" | "Gratis"
-    var SPOTS = {
-      mad: [
-        { name: 'Aarhus Street Food', area: 'Ny Banegårdsgade 46', price: 'fra 30 kr.', note: 'Food hall med boder som PitaPita, Za’atar, Mad Mex og BAP. Frokosttilbud man–tor 11.30–15.00, fx falafel 70 kr. eller bibimbap 55 kr.' },
-        { name: 'Hawaii Pizza', area: 'Grønnegade 41', price: '37 kr.', note: 'Frokosttilbud hverdage 11.30–15.00 — pizza nr. 1–9 til fast lav pris.' },
-        { name: 'Bone’s Aarhus C', area: 'Åboulevarden 20', price: '−15%', note: 'Early Birdy: 15% rabat ved spisning i restauranten man–tor 16.30–19.00.' },
-        { name: 'Food Club Aarhus', area: 'Åboulevarden 30', price: '−20%', note: 'Tag-selv-bord med 20% studierabat (gyldigt studiekort, grupper op til 6).' },
-        { name: 'Restaurant MellemRum', area: 'Fredens Torv 2', price: '350 kr.', note: 'Early Bird 3-retters man–tor — middagen skal være afsluttet før kl. 19.00.' },
-        { name: 'Cafe Faust', area: 'Åboulevarden 38', price: 'fra 245 kr.', note: 'Stort brunchtilbud med kaffe og juice — 245 kr. man–tor, 259 kr. fre–søn.' },
-        { name: 'Restaurant Klokken', area: 'Mindegade 6', price: '285 kr.', note: 'Klokken Hel smørrebrødsfrokost, serveres søn–tor 11.30–14.00 og fre–lør 11.30–16.00.' },
-        { name: 'Canotto Pizza', area: 'Viborgvej 26', price: 'Gratis dip', note: 'Bestil 1 pizza og få 1 dip + 1 sodavand med i købet (se aktuelt opslag på Instagram).' },
-        { name: 'Pho Oishii', area: 'Nørregade 40', price: '−10%', note: '10% rabat på takeaway — fx pho med oksekød til 98 kr. i stedet for 109 kr.' },
-        { name: 'Nori Bar', area: 'Sankt Clemens Stræde 7', price: '179 kr.', note: 'All you can eat-frokost kl. 11.00–15.00.' },
-        { name: 'Restaurant Kohalen', area: 'Jægergårdsgade 164A', price: 'fra 108 kr.', note: 'Klassisk smørrebrødsfrokost, fx fiskefilet med remoulade. Køkkenet åbent 11.30–16.00.' },
-        { name: 'Vesterlauget Ø', area: 'Irma Pedersens Gade 180B', price: '95 kr.', note: 'Dagens ret på Aarhus Ø kl. 17.00–20.30.' }
-      ],
-      drikke: [
-        { name: 'Lucy’s', area: 'Frederiksgade 25', price: '30 kr.', note: 'Stor fadøl 30 kr., 2 ens drinks 100 kr. Torsdag hele dagen samt fre–lør til kl. 22.00.' },
-        { name: 'Willis', area: 'Åboulevarden 39', price: '2-for-1', note: '2-for-1 på barkortet alle dage kl. 20.00–22.00. Ordinær fadøl 40 kr.' },
-        { name: 'To Kolde', area: 'Åboulevarden 18', price: '49 kr.', note: 'Alle store fadøl 49 kr. før kl. 20.00 hver dag.' },
-        { name: 'Alberts', area: 'Store Torv 3', price: 'fra 25 kr.', note: 'Fre–lør 12–17: stor fadøl fra 30 kr., drinks 25 kr. Fre–lør 17–02: 2-for-1 på udvalgte cocktails.' },
-        { name: 'Clemens Bar', area: 'Åboulevarden 35', price: 'Halv pris', note: 'Halv pris på cocktails og fadøl fre–lør kl. 21.00–23.00.' },
-        { name: 'London Bar', area: 'Åboulevarden 31', price: 'Happy hour', note: 'Happy hour indtil kl. 23.00 på åbningsdage. +25 cocktail- og dansebar, fre–lør 20–05.' },
-        { name: 'Enigma', area: 'Frederiksgade 58', price: '50 kr.', note: 'Alle cocktails 50 kr. Åbent ons–tor 16–00 og fre–lør 16–01.' },
-        { name: 'Herr Bartels', area: 'Åboulevarden 46', price: '2-for-1', note: '2-for-1 på cocktails, især onsdag og torsdag ved åen.' },
-        { name: 'Madam Cuba', area: 'Fiskergyde 4', price: '2-for-1', note: '2-for-1 på alle cocktails tors–lør indtil kl. 22.00, cubansk stemning.' },
-        { name: 'Casa de Antonio', area: 'Frederiksgade 52', price: '30 kr.', note: 'Vin 30 kr., 0,5L øl 35 kr. og 2-for-1 cocktails torsdag kl. 16–19.' },
-        { name: 'Oops', area: 'Frederiksgade 26', price: '50 kr./stk', note: '2 cocktails for 100 kr. alle dage kl. 15–17 og 20.30–21.30.' },
-        { name: 'Stechers', area: 'Christiansgade 32', price: '25 kr.', note: 'Fadøl 25 kr., vin 40 kr. Torsdag: 2 timer for 295 kr. inkl. tapasbræt for 99 kr.' },
-        { name: 'Hos Anders', area: 'Frederiksgade 25', price: '25 kr.', note: 'Stor fadøl 25 kr., fyraftenskande 80 kr. kl. 17–19, 3 sjusser 100 kr.' },
-        { name: 'Bjørns Bar', area: 'Frederiksgade 33', price: '15 kr.', note: 'Ceres Top 15 kr., fadøl 35 kr., Jägerbombs 30 kr. — bevidst lavprisbar.' },
-        { name: 'Waxies', area: 'Frederiksgade 16', price: '39 kr.', note: 'Stor fadøl 39 kr. hver dag — irsk sportspub med faste lave priser.' },
-        { name: 'The Golden Lion', area: 'Frederiksgade 76', price: '25 kr.', note: 'Student Night: 25 kr. pints fra kl. 18.00.' },
-        { name: 'Nori Bar', area: 'Sankt Clemens Stræde 7', price: '2-for-1', note: '2-for-1 cocktails fre–lør indtil kl. 00.00.' },
-        { name: 'Tokio Bar', area: 'Skolegade 23', price: 'Happy hour', note: 'Happy hour indtil kl. 20.00, ekstra lave priser torsdag. Rock’n’roll-stemning.' },
-        { name: 'Tir Na Nóg', area: 'Frederiksgade 38–42', price: 'Happy hour', note: 'Happy hour ved baren torsdag i forbindelse med pubquiz kl. 19.00.' },
-        { name: 'Annalises Bar', area: 'Nørre Allé 20', price: '45 kr.', note: 'Klassisk brunt værtshus — stor fadøl op til 45 kr.' }
-      ],
-      oplevelser: [
-        { name: 'Open Mic Stand-Up (engelsk)', area: 'Alberts, Store Torv 3', price: 'Gratis', note: 'Søndag kl. 19.30–21.30.' },
-        { name: 'Open Mic Stand-Up (dansk)', area: 'Alberts, Store Torv 3', price: '40 kr.', note: 'Mandag–torsdag kl. 20.00–22.00.' },
-        { name: 'Billigbar efter stand-up', area: 'Alberts, Store Torv 3', price: 'fra 30 kr.', note: 'Søn–tor kl. 22.00–00.00, fx stor fadøl 30 kr.' },
-        { name: 'Mandags Beerpong', area: 'Willis, Åboulevarden 39', price: 'Gratis', note: 'Mandag — præmie til 1. plads.' },
-        { name: 'Tirsdags Quiz', area: 'Willis, Åboulevarden 39', price: 'Uoplyst', note: 'Tirsdag — præmier til top 3.' },
-        { name: 'Onsdags MusikBanko', area: 'Willis, Åboulevarden 39', price: 'Uoplyst', note: 'Onsdag — præmier for 1 række, 2 rækker og fuld plade.' },
-        { name: 'Torsdags Karaoke', area: 'Willis, Åboulevarden 39', price: 'Gratis shot', note: 'Torsdag — gratis shot for hver sunget sang.' },
-        { name: 'Pubquiz + karaoke', area: 'Waxies, Frederiksgade 16', price: 'Uoplyst', note: 'Onsdag & torsdag: quiz kl. 20.00–21.30, karaoke kl. 22.00–01.00.' },
-        { name: 'Pub Quiz / Bingo Night', area: 'Tir Na Nóg, Frederiksgade 38–42', price: 'Uoplyst', note: 'Torsdag kl. 19.00, happy hour ved baren.' },
-        { name: 'Pub Quiz', area: 'The Golden Lion, Frederiksgade 76', price: 'Uoplyst', note: 'Onsdag kl. 20.00.' },
-        { name: 'Karaoke Thursday', area: 'The Golden Lion, Frederiksgade 76', price: 'Uoplyst', note: 'Torsdag kl. 21.00–00.00, studierabat nævnt i opslag.' },
-        { name: 'Salsa Night & Latin Party', area: 'Madam Cuba, Fiskergyde 4', price: 'Uoplyst', note: 'Torsdag kl. 19.00–02.00, intro/lektion kl. 20.15.' },
-        { name: 'Karaoke', area: 'To Kolde, Åboulevarden 18', price: 'Uoplyst', note: 'Fredag & lørdag fra kl. 21.00.' }
-      ]
-    };
-
-    function renderGrid(id, items) {
-      var grid = document.getElementById(id);
-      var html = items.map(function (s) {
-        return '<div class="spot-card">' +
-          '<div class="spot-top"><h4 class="spot-name">' + s.name + '</h4><span class="spot-price">' + s.price + '</span></div>' +
-          '<span class="spot-area">' + s.area + '</span>' +
-          '<p class="spot-note">' + s.note + '</p>' +
-          '</div>';
-      }).join('');
-      grid.innerHTML = html;
-    }
-
-    renderGrid('madGrid', SPOTS.mad);
-    renderGrid('drikkeGrid', SPOTS.drikke);
-    renderGrid('oplevelserGrid', SPOTS.oplevelser);
-
-    // ---- MAP ----
-    var ADDRESS_COORDS = {
-      'Ny Banegårdsgade 46': [56.151556, 10.209300],
-      'Grønnegade 41': [56.157901, 10.202684],
-      'Åboulevarden 20': [56.154768, 10.211167],
-      'Åboulevarden 30': [56.155188, 10.210452],
-      'Fredens Torv 2': [56.154106, 10.210436],
-      'Åboulevarden 38': [56.155481, 10.209853],
-      'Mindegade 6': [56.153833, 10.210866],
-      'Viborgvej 26': [56.160595, 10.184739],
-      'Nørregade 40': [56.160507, 10.208670],
-      'Sankt Clemens Stræde 7': [56.156796, 10.208243],
-      'Jægergårdsgade 164A': [56.147926, 10.211101],
-      'Irma Pedersens Gade 180B': [56.163368, 10.226491],
-      'Frederiksgade 25': [56.155614, 10.205992],
-      'Åboulevarden 39': [56.156507, 10.207436],
-      'Åboulevarden 18': [56.154689, 10.211358],
-      'Store Torv 3': [56.157033, 10.209000],
-      'Åboulevarden 35': [56.155972, 10.208391],
-      'Åboulevarden 31': [56.155639, 10.208900],
-      'Frederiksgade 58': [56.154704, 10.204331],
-      'Åboulevarden 46': [56.155801, 10.209314],
-      'Fiskergyde 4': [56.155777, 10.208809],
-      'Frederiksgade 52': [56.154811, 10.204466],
-      'Frederiksgade 26': [56.155594, 10.205661],
-      'Christiansgade 32': [56.155782, 10.203914],
-      'Frederiksgade 33': [56.155345, 10.205446],
-      'Frederiksgade 16': [56.156046, 10.206346],
-      'Frederiksgade 76': [56.153942, 10.203279],
-      'Skolegade 23': [56.155316, 10.211590],
-      'Frederiksgade 38–42': [56.155286, 10.205061],
-      'Nørre Allé 20': [56.160357, 10.207422]
-    };
-    var CAT_COLOR = { mad: '#5C7A3D', drikke: '#B8842E', oplevelser: '#2C6E7F' };
-
-    function addressPart(area) {
-      var idx = area.indexOf(', ');
-      return idx === -1 ? area : area.slice(idx + 2);
-    }
-
-    function initMap() {
-      var mapEl = document.getElementById('map');
-      if (!mapEl || !window.L) return;
-
-      var locations = {};
-      ['mad', 'drikke', 'oplevelser'].forEach(function (cat) {
-        SPOTS[cat].forEach(function (spot) {
-          var key = addressPart(spot.area);
-          var coords = ADDRESS_COORDS[key];
-          if (!coords) return;
-          if (!locations[key]) locations[key] = { coords: coords, entries: [] };
-          locations[key].entries.push({ cat: cat, name: spot.name, price: spot.price, note: spot.note });
-        });
-      });
-
-      var map = L.map('map', { scrollWheelZoom: false, keyboard: false });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(map);
-
-      var markers = [];
-      Object.keys(locations).forEach(function (key) {
-        var loc = locations[key];
-        var cats = {};
-        loc.entries.forEach(function (e) { cats[e.cat] = true; });
-        var catKeys = Object.keys(cats);
-        var color = catKeys.length === 1 ? CAT_COLOR[catKeys[0]] : '#C9932E';
-
-        var popupHtml = '<div style="font-family:var(--font-body);min-width:200px;max-width:240px;">' +
-          '<div style="font-family:var(--font-display);font-weight:600;font-size:14px;margin-bottom:6px;">' + key + '</div>' +
-          loc.entries.map(function (e) {
-            return '<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(0,0,0,0.08);">' +
-              '<div style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;">' +
-              '<span style="width:8px;height:8px;border-radius:999px;background:' + CAT_COLOR[e.cat] + ';display:inline-block;flex-shrink:0;"></span>' +
-              e.name + '<span style="margin-left:auto;font-weight:700;color:' + CAT_COLOR[e.cat] + ';font-size:11px;">' + e.price + '</span>' +
-              '</div>' +
-              '<div style="font-size:11.5px;color:#555;margin-top:2px;">' + e.note + '</div>' +
-              '</div>';
-          }).join('') +
-          '</div>';
-
-        var marker = L.circleMarker(loc.coords, {
-          radius: 9,
-          weight: 2,
-          color: '#fff',
-          fillColor: color,
-          fillOpacity: 0.95
-        }).addTo(map).bindPopup(popupHtml);
-        markers.push(marker);
-      });
-
-      if (markers.length) {
-        var group = L.featureGroup(markers);
-        map.fitBounds(group.getBounds(), { padding: [28, 28] });
-      } else {
-        map.setView([56.1567, 10.2108], 15);
-      }
-    }
-
-    if (document.getElementById('kort')) {
-      var mapObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            initMap();
-            mapObserver.disconnect();
-          }
-        });
-      }, { threshold: 0.1 });
-      mapObserver.observe(document.getElementById('kort'));
-    }
-
-    // ---- BOTTOM TAB ACTIVE STATE ----
-    var tabs = document.querySelectorAll('.tab');
-    if (tabs.length) {
-      var tabSections = ['mad', 'drikke', 'oplevelser', 'kort']
-        .map(function (id) { return document.getElementById(id); })
-        .filter(Boolean);
-      var tabObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            tabs.forEach(function (t) { t.classList.remove('active'); });
-            var active = document.querySelector('.tab[data-tab="' + entry.target.id + '"]');
-            if (active) active.classList.add('active');
-          }
-        });
-      }, { threshold: 0.4, rootMargin: '-40% 0px -40% 0px' });
-      tabSections.forEach(function (section) { tabObserver.observe(section); });
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
-      });
-    }
-  })();
-</script>
+<script src="assets/data.js?v=9" defer></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<script src="assets/app.js?v=9" defer></script>
+</body>
+</html>
