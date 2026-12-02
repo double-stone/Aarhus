@@ -1,5 +1,5 @@
 // Husk at hæve versionen, når filerne nedenfor ændres.
-const CACHE = 'aarhus-guide-v9';
+const CACHE = 'aarhus-guide-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -9,11 +9,12 @@ const ASSETS = [
   './assets/data.js?v=9',
   './assets/fonts/fraunces-latin-wght-normal.woff2',
   './assets/fonts/fraunces-latin-wght-italic.woff2',
-  './icons/logo.svg',
-  './icons/favicon-32.png',
+  './icons/logo.svg?v=2',
+  './icons/favicon-32.png?v=2',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {

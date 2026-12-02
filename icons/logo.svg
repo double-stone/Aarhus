@@ -1,26 +1,32 @@
-<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-  <rect x="40" y="40" width="944" height="944" rx="150" fill="#F7F3E8" stroke="#16202C" stroke-width="36"/>
-  <rect x="110" y="110" width="804" height="804" rx="110" fill="none" stroke="#16202C" stroke-width="14"/>
-
-  <g fill="#16202C">
-    <!-- small house -->
-    <rect x="150" y="650" width="160" height="130"/>
-    <polygon points="150,650 310,650 230,590"/>
-
-    <!-- Domkirke spire -->
-    <rect x="345" y="705" width="40" height="75"/>
-    <polygon points="340,705 390,705 365,260"/>
-
-    <!-- gabled building -->
-    <rect x="430" y="680" width="220" height="100"/>
-    <polygon points="430,680 650,680 600,610 480,610"/>
-
-    <!-- small gable house -->
-    <rect x="650" y="730" width="80" height="50"/>
-    <polygon points="650,730 730,730 690,680"/>
-
-    <!-- tall gabled house -->
-    <rect x="760" y="650" width="160" height="130"/>
-    <polygon points="760,650 920,650 840,520"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="8" y="8" width="1008" height="1008" rx="210" fill="#F7F3E8"/>
+  <rect x="52" y="52" width="920" height="920" rx="168" fill="none" stroke="#16202C" stroke-width="44"/>
+  <g transform="translate(512 504) scale(1.1) translate(-512 -504)">
+    <defs>
+      <linearGradient id="rb" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#E8453C"/><stop offset=".18" stop-color="#F0A23A"/>
+        <stop offset=".34" stop-color="#F2D33C"/><stop offset=".5" stop-color="#6FAE5C"/>
+        <stop offset=".66" stop-color="#3E86C4"/><stop offset=".82" stop-color="#6A5BA8"/>
+        <stop offset="1" stop-color="#B25CA0"/>
+      </linearGradient>
+    </defs>
+    <g fill="#16202C">
+      <!-- trappegavlhus -->
+      <polygon points="178,840 178,640 198,640 198,600 218,600 218,560 238,560 238,520 278,520 278,560 298,560 298,600 318,600 318,640 338,640 338,840"/>
+      <!-- Domkirken: tårn, spir, kors og skib -->
+      <rect x="338" y="420" width="70" height="420"/>
+      <polygon points="338,420 408,420 373,196"/>
+      <polygon points="338,420 352,420 345,388"/>
+      <polygon points="394,420 408,420 401,388"/>
+      <rect x="370" y="146" width="6" height="54"/>
+      <rect x="360" y="162" width="26" height="6"/>
+      <polygon points="408,840 408,664 478,616 548,664 548,840"/>
+      <!-- ARoS -->
+      <rect x="588" y="604" width="258" height="236"/>
+      <!-- jord -->
+      <rect x="140" y="836" width="744" height="26" rx="13"/>
+    </g>
+    
+    <ellipse cx="717" cy="592" rx="152" ry="38" fill="none" stroke="url(#rb)" stroke-width="30"/>
+    </g>
 </svg>
